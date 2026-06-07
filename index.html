@@ -4,856 +4,1257 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Daily Journal</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --ink: #1a1612;
-    --parchment: #f5f0e8;
-    --cream: #ede8dc;
-    --gold: #b8860b;
-    --gold-light: #d4a843;
-    --rust: #8b3a2a;
-    --muted: #7a7060;
-    --border: #c8bfa8;
-    --shadow: rgba(26,22,18,0.12);
+    --bg:          #0d0f14;
+    --surface:     #13161f;
+    --card:        #181c27;
+    --card-hover:  #1d2133;
+    --border:      rgba(255,255,255,0.06);
+    --border-mid:  rgba(255,255,255,0.10);
+    --gold:        #c9a96e;
+    --gold-dim:    #8a6f42;
+    --text:        #e2d9c9;
+    --text-dim:    #9a9080;
+    --text-muted:  #5a5650;
+    --sage:        #7a9e8a;
+    --sage-dim:    #3d5447;
+
+    --mood-high:   #9ecfb0;
+    --mood-mid:    #f0c97a;
+    --mood-low:    #e08a8a;
+    --energy-high: #80b4e8;
+    --energy-mid:  #b49ade;
+    --energy-low:  #88909e;
   }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    background: var(--parchment);
-    color: var(--ink);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
     min-height: 100vh;
-    padding: 0;
-    overflow-x: hidden;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* ── SETUP SCREEN ── */
-  #setup-screen {
-    position: fixed;
-    inset: 0;
-    background: var(--ink);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    padding: 2rem;
-  }
-
-  #setup-screen h1 {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 300;
-    color: var(--gold-light);
-    letter-spacing: 0.1em;
-    margin-bottom: 0.5rem;
-    text-align: center;
-  }
-
-  #setup-screen p {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--muted);
-    margin-bottom: 3rem;
-    letter-spacing: 0.05em;
-    text-align: center;
-  }
-
-  .setup-card {
-    background: #242018;
-    border: 1px solid #3a342a;
-    border-radius: 4px;
-    padding: 2.5rem;
-    width: 100%;
-    max-width: 460px;
-  }
-
-  .setup-card label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--gold);
-    display: block;
-    margin-bottom: 0.5rem;
-  }
-
-  .setup-card input {
-    width: 100%;
-    background: #1a1612;
-    border: 1px solid #3a342a;
-    border-radius: 3px;
-    padding: 0.75rem 1rem;
-    color: var(--parchment);
-    font-family: 'DM Mono', monospace;
-    font-size: 0.8rem;
-    margin-bottom: 1.5rem;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-
-  .setup-card input:focus { border-color: var(--gold); }
-  .setup-card input[type="password"] { letter-spacing: 0.1em; }
-
-  .btn-primary {
-    width: 100%;
-    background: var(--gold);
-    color: var(--ink);
-    border: none;
-    padding: 0.9rem;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    cursor: pointer;
-    border-radius: 3px;
-    transition: background 0.2s;
-  }
-
-  .btn-primary:hover { background: var(--gold-light); }
-
-  .setup-note {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    color: #5a5040;
-    margin-top: 1rem;
-    text-align: center;
     line-height: 1.6;
   }
 
-  /* ── MAIN APP ── */
-  #app { display: none; position: relative; z-index: 1; }
-
+  /* ── Header ── */
   header {
     border-bottom: 1px solid var(--border);
-    padding: 1.5rem 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: rgba(245,240,232,0.9);
-    backdrop-filter: blur(8px);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-
-  .header-title {
-    font-size: clamp(1.2rem, 3vw, 1.8rem);
-    font-weight: 300;
-    letter-spacing: 0.08em;
-    color: var(--ink);
-  }
-
-  .header-title span { color: var(--gold); font-style: italic; }
-
-  .header-actions { display: flex; gap: 0.75rem; align-items: center; }
-
-  .btn-new {
-    background: var(--ink);
-    color: var(--parchment);
-    border: none;
-    padding: 0.5rem 1.25rem;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-    border-radius: 3px;
-    transition: background 0.2s;
-  }
-
-  .btn-new:hover { background: var(--gold); color: var(--ink); }
-
-  .layout {
-    display: grid;
-    grid-template-columns: 300px 1fr;
-    min-height: calc(100vh - 73px);
-  }
-
-  aside {
-    border-right: 1px solid var(--border);
-    background: var(--cream);
-    overflow-y: auto;
-    max-height: calc(100vh - 73px);
-    position: sticky;
-    top: 73px;
-  }
-
-  .sidebar-header {
-    padding: 1.25rem 1.5rem;
-    border-bottom: 1px solid var(--border);
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .entry-item {
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-
-  .entry-item:hover { background: var(--parchment); }
-  .entry-item.active { background: var(--parchment); border-left: 3px solid var(--gold); }
-
-  .entry-item-date {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    color: var(--muted);
-    letter-spacing: 0.05em;
-    margin-bottom: 0.25rem;
-  }
-
-  .entry-item-title {
-    font-size: 0.95rem;
-    font-weight: 400;
-    color: var(--ink);
-    margin-bottom: 0.35rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .entry-item-meta { display: flex; gap: 0.5rem; align-items: center; }
-
-  .tag {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.05em;
-    padding: 0.15rem 0.5rem;
-    border-radius: 20px;
-    text-transform: uppercase;
-  }
-
-  .tag-soap { background: #2a3a1a; color: #8fbe5a; }
-  .tag-open { background: #1a2a3a; color: #5aaabe; }
-  .tag-mood { background: transparent; color: var(--muted); border: 1px solid var(--border); }
-
-  main { padding: 2.5rem 3rem; max-width: 780px; }
-
-  #new-entry-form { display: none; animation: fadeIn 0.3s ease; }
-
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
-  .form-title {
-    font-size: clamp(1.5rem, 3vw, 2.2rem);
-    font-weight: 300;
-    font-style: italic;
-    color: var(--ink);
-    margin-bottom: 0.5rem;
-  }
-
-  .form-date {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--muted);
-    letter-spacing: 0.08em;
-    margin-bottom: 2rem;
-  }
-
-  .type-selector { display: flex; gap: 1rem; margin-bottom: 2rem; }
-
-  .type-btn {
-    flex: 1;
-    padding: 0.75rem;
-    border: 1px solid var(--border);
-    background: transparent;
-    cursor: pointer;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    border-radius: 3px;
-    transition: all 0.2s;
-  }
-
-  .type-btn.selected { background: var(--ink); color: var(--parchment); border-color: var(--ink); }
-
-  .section-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 0.5rem;
-    display: block;
-  }
-
-  .section-desc {
-    font-size: 0.85rem;
-    color: var(--muted);
-    font-style: italic;
-    margin-bottom: 0.5rem;
-  }
-
-  textarea {
-    width: 100%;
-    background: rgba(255,255,255,0.5);
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    padding: 1rem;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1rem;
-    color: var(--ink);
-    resize: vertical;
-    min-height: 100px;
-    outline: none;
-    margin-bottom: 1.5rem;
-    line-height: 1.6;
-    transition: border-color 0.2s;
-  }
-
-  textarea:focus { border-color: var(--gold); }
-
-  .soap-ref input {
-    width: 100%;
-    background: rgba(255,255,255,0.5);
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    padding: 0.75rem 1rem;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.8rem;
-    color: var(--ink);
-    outline: none;
-    margin-bottom: 0.75rem;
-    transition: border-color 0.2s;
-  }
-
-  .soap-ref input:focus { border-color: var(--gold); }
-
-  .form-actions { display: flex; gap: 1rem; margin-top: 1rem; }
-
-  .btn-save {
-    background: var(--gold);
-    color: var(--ink);
-    border: none;
-    padding: 0.75rem 2rem;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-    border-radius: 3px;
-    transition: background 0.2s;
-  }
-
-  .btn-save:hover { background: var(--gold-light); }
-  .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  .btn-cancel {
-    background: transparent;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    padding: 0.75rem 1.5rem;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-    border-radius: 3px;
-  }
-
-  #entry-view { display: none; animation: fadeIn 0.3s ease; }
-
-  .entry-header { margin-bottom: 2rem; }
-
-  .entry-date {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--muted);
-    letter-spacing: 0.08em;
-    margin-bottom: 0.5rem;
-  }
-
-  .entry-title {
-    font-size: clamp(1.6rem, 3vw, 2.4rem);
-    font-weight: 300;
-    font-style: italic;
-    margin-bottom: 1rem;
-  }
-
-  .entry-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
-
-  .badge {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    padding: 0.25rem 0.75rem;
-    border-radius: 20px;
-    letter-spacing: 0.05em;
-  }
-
-  .badge-mood { background: #2a1a1a; color: #be8f5a; border: 1px solid #5a3a2a; }
-  .badge-energy { background: #1a1a2a; color: #5a8fbe; border: 1px solid #2a3a5a; }
-
-  .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
-
-  .section-block { margin-bottom: 2rem; }
-
-  .section-block-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 0.75rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .section-block-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-
-  .section-block p { font-size: 1.05rem; line-height: 1.75; color: var(--ink); }
-
-  .scripture-text {
-    background: rgba(184,134,11,0.06);
-    border-left: 3px solid var(--gold);
-    padding: 1rem 1.25rem;
-    font-style: italic;
-    font-size: 1rem;
-    line-height: 1.75;
-    border-radius: 0 3px 3px 0;
-  }
-
-  .scripture-ref {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--gold);
-    margin-top: 0.5rem;
-    display: block;
-  }
-
-  #empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 60vh;
+    padding: 36px 24px 0;
     text-align: center;
-    color: var(--muted);
   }
-
-  #empty-state .big-letter {
-    font-size: 8rem;
+  .header-eyebrow {
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
     font-weight: 300;
-    font-style: italic;
-    color: var(--border);
-    line-height: 1;
-    margin-bottom: 1rem;
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+  .header-sub {
+    font-size: .78rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+    margin-bottom: 28px;
   }
 
-  #empty-state p { font-size: 1rem; font-style: italic; margin-bottom: 1.5rem; }
+  /* ── Tabs ── */
+  .tabs-row {
+    display: flex;
+    justify-content: center;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .78rem;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    cursor: pointer;
+    transition: color .2s, border-color .2s;
+    margin-bottom: -1px;
+  }
+  .tab-btn.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
 
-  #toast {
-    position: fixed;
-    bottom: 2rem;
-    left: 50%;
-    transform: translateX(-50%) translateY(100px);
-    background: var(--ink);
-    color: var(--parchment);
-    padding: 0.75rem 1.5rem;
-    border-radius: 3px;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.05em;
-    transition: transform 0.3s ease;
-    z-index: 200;
+  /* ── Container ── */
+  .container { max-width: 760px; margin: 0 auto; padding: 36px 20px 80px; }
+
+  /* ══════════════════════════
+     ENTRIES VIEW
+  ══════════════════════════ */
+  .toolbar {
+    display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 180px; }
+  .search-wrap input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px 10px 38px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .85rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .search-wrap input::placeholder { color: var(--text-muted); }
+  .search-wrap input:focus { border-color: var(--gold-dim); }
+  .search-icon {
+    position: absolute; left: 13px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted); font-size: 1rem; pointer-events: none;
+  }
+  .filter-sel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .82rem;
+    outline: none; cursor: pointer;
+    transition: border-color .2s;
+  }
+  .filter-sel:focus { border-color: var(--gold-dim); }
+
+  /* ── Entry card ── */
+  .entry-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px 34px;
+    margin-bottom: 18px;
+    transition: background .2s, border-color .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .entry-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--gold-dim); opacity: .5;
+  }
+  .entry-card.soap::before { background: var(--sage); }
+  .entry-card:hover { background: var(--card-hover); border-color: var(--border-mid); }
+
+  .entry-top {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 12px;
+    margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .entry-weekday {
+    font-size: .65rem; font-weight: 500;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--gold-dim); margin-bottom: 3px;
+  }
+  .entry-date {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 300; color: var(--text);
+  }
+  .type-badge {
+    font-size: .65rem; font-weight: 500;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: 4px 11px; border-radius: 20px;
+    margin-top: 4px;
+  }
+  .type-open { background: rgba(201,169,110,.1); color: var(--gold);  border: 1px solid rgba(201,169,110,.2); }
+  .type-soap { background: rgba(122,158,138,.1); color: var(--sage); border: 1px solid rgba(122,158,138,.2); }
+
+  /* ── Metric bars ── */
+  .metrics { display: flex; gap: 18px; margin-bottom: 16px; flex-wrap: wrap; }
+  .metric  { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; }
+  .metric-label {
+    font-size: .62rem; font-weight: 500;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-muted); width: 46px; flex-shrink: 0;
+  }
+  .metric-name {
+    font-size: .78rem; text-transform: capitalize;
+    width: 80px; flex-shrink: 0;
+  }
+  .bar-track {
+    flex: 1; height: 4px;
+    background: rgba(255,255,255,.07);
+    border-radius: 99px; overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width .5s ease; }
+  .metric-score {
+    font-size: .72rem; color: var(--text-muted);
+    width: 28px; text-align: right; flex-shrink: 0;
+  }
+
+  /* ── Tags ── */
+  .entry-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .etag {
+    background: rgba(255,255,255,.04);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-size: .7rem; padding: 3px 10px;
+    border-radius: 99px; letter-spacing: .3px;
+    cursor: pointer; transition: all .15s;
+  }
+  .etag:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+  /* ── Summary ── */
+  .entry-summary {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: .98rem;
+    color: var(--text-dim); line-height: 1.7;
+    margin-bottom: 16px;
+    border-left: 2px solid rgba(201,169,110,.2);
+    padding-left: 14px;
+  }
+
+  /* ── Divider ── */
+  .entry-rule { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+  /* ── Open content ── */
+  .entry-content {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-weight: 300;
+    line-height: 1.85; color: var(--text);
+  }
+
+  /* ── SOAP content ── */
+  .soap-fields { display: flex; flex-direction: column; gap: 18px; }
+  .soap-field-label {
+    font-size: .6rem; font-weight: 500;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .sl-s { color: var(--gold); }
+  .sl-o { color: #89b4d6; }
+  .sl-a { color: var(--sage); }
+  .sl-p { color: #c49a6a; }
+  .soap-field-content {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.08rem; font-weight: 300;
+    line-height: 1.8; color: var(--text);
+  }
+  .scripture-text {
+    font-style: italic; color: #d4c9b4;
+    border-left: 2px solid rgba(201,169,110,.25);
+    padding-left: 14px;
+  }
+
+  /* ── Images ── */
+  .entry-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 9px; margin-top: 22px;
+  }
+  .entry-images img {
+    width: 100%; aspect-ratio: 1; object-fit: cover;
+    border-radius: 8px; border: 1px solid var(--border);
+    cursor: pointer; transition: opacity .2s;
+  }
+  .entry-images img:hover { opacity: .8; }
+
+  /* ── Empty ── */
+  .empty { text-align: center; padding: 80px 0; color: var(--text-muted); }
+  .empty p { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; }
+
+  /* ══════════════════════════
+     INSIGHTS VIEW
+  ══════════════════════════ */
+  #view-insights { display: none; }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media(max-width:560px){ .stat-row { grid-template-columns: repeat(2,1fr); } }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 18px 16px;
+    text-align: center;
+    transition: border-color .2s;
+  }
+  .stat-card:hover { border-color: var(--border-mid); }
+  .stat-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem; font-weight: 300;
+    line-height: 1; margin-bottom: 6px;
+  }
+  .stat-label {
+    font-size: .62rem; font-weight: 500;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .ins-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 14px;
+  }
+  .ins-card-title {
+    font-size: .62rem; font-weight: 500;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 18px;
+  }
+
+  /* chart */
+  .chart-wrap { width: 100%; overflow: hidden; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+  .chart-legend {
+    display: flex; gap: 20px; justify-content: center;
+    margin-top: 14px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: .78rem; color: var(--text-dim); }
+  .legend-dot  { width: 10px; height: 10px; border-radius: 50%; }
+
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cloud-tag {
+    background: rgba(255,255,255,.04);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 99px; cursor: pointer;
+    transition: all .15s;
+  }
+  .cloud-tag:hover { border-color: var(--gold-dim); color: var(--gold); }
+  .ct-lg { font-size: .88rem; padding: 6px 16px; }
+  .ct-md { font-size: .76rem; padding: 5px 13px; }
+  .ct-sm { font-size: .68rem; padding: 3px 10px; }
+
+  /* ── Lightbox ── */
+  #lightbox {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.92); z-index: 999;
+    align-items: center; justify-content: center;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
+  #lb-close {
+    position: absolute; top: 20px; right: 28px;
+    color: rgba(255,255,255,.4); font-size: 1.8rem;
+    cursor: pointer; line-height: 1; transition: color .2s;
+  }
+  #lb-close:hover { color: #fff; }
+
+  /* ── Glossary ── */
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .gloss-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    transition: border-color .2s;
+  }
+  .gloss-card:hover { border-color: var(--border-mid); }
+  .gloss-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .gloss-term {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; font-weight: 400;
+    color: var(--gold);
+  }
+  .gloss-type {
+    font-size: .62rem; font-weight: 500;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text-muted);
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 3px 9px;
     white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .gloss-def {
+    font-size: .88rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+  .gloss-meta {
+    font-size: .7rem;
+    color: var(--text-muted);
+  }
+  .gloss-empty {
+    text-align: center; padding: 60px 0;
+    color: var(--text-muted);
+  }
+  .gloss-empty p {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 1rem;
   }
 
-  #toast.show { transform: translateX(-50%) translateY(0); }
-  #toast.success { border-top: 2px solid var(--gold); }
-  #toast.error { border-top: 2px solid var(--rust); }
-
-  .spinner {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--border);
-    border-top-color: var(--gold);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    vertical-align: middle;
-    margin-right: 0.5rem;
-  }
-
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  @media (max-width: 700px) {
-    .layout { grid-template-columns: 1fr; }
-    aside { position: static; max-height: 250px; }
-    main { padding: 1.5rem; }
-  }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #22253a; border-radius: 3px; }
 </style>
 </head>
 <body>
 
-<!-- SETUP SCREEN -->
-<div id="setup-screen">
+<header>
+  <div class="header-eyebrow">Personal Record</div>
   <h1>Daily Journal</h1>
-  <p>Enter your GitHub credentials to connect</p>
-  <div class="setup-card">
-    <label>GitHub Username</label>
-    <input type="text" id="setup-username" placeholder="GrifterGaming" value="GrifterGaming">
-    <label>Repository Name</label>
-    <input type="text" id="setup-repo" placeholder="daily-journal" value="daily-journal">
-    <label>Personal Access Token</label>
-    <input type="password" id="setup-token" placeholder="ghp_••••••••••••••••••••">
-    <button class="btn-primary" onclick="saveSetup()">Connect Journal</button>
-    <p class="setup-note">Your token is stored only in this browser session<br>and never sent anywhere except GitHub's API.</p>
+  <div class="header-sub" id="header-sub"></div>
+  <div class="tabs-row">
+    <button class="tab-btn active" onclick="showTab('entries')">Entries</button>
+    <button class="tab-btn"        onclick="showTab('insights')">Insights</button>
+    <button class="tab-btn"        onclick="showTab('glossary')">Glossary</button>
   </div>
-</div>
+</header>
 
-<!-- MAIN APP -->
-<div id="app">
-  <header>
-    <div class="header-title"><span>Daily</span> Journal</div>
-    <div class="header-actions">
-      <button class="btn-new" onclick="showNewEntry()">+ New Entry</button>
+<div class="container">
+
+  <!-- ── Entries ── -->
+  <div id="view-entries">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="search" placeholder="Search entries…" oninput="render()">
+      </div>
+      <select class="filter-sel" id="f-mood"   onchange="render()">
+        <option value="">All moods</option>
+        <option>grateful</option><option>peaceful</option><option>joyful</option>
+        <option>hopeful</option><option>reflective</option><option>faithful</option>
+        <option>anxious</option><option>sad</option><option>frustrated</option>
+        <option>overwhelmed</option>
+      </select>
+      <select class="filter-sel" id="f-type" onchange="render()">
+        <option value="">All types</option>
+        <option>open</option><option>soap</option>
+      </select>
     </div>
-  </header>
+    <div id="entries-list"></div>
+  </div>
 
-  <div class="layout">
-    <aside>
-      <div class="sidebar-header">Entries</div>
-      <div id="entries-list"></div>
-    </aside>
+  <!-- ── Insights ── -->
+  <div id="view-insights">
 
-    <main>
-      <div id="empty-state">
-        <div class="big-letter">J</div>
-        <p>Your journal awaits.</p>
-        <button class="btn-new" onclick="showNewEntry()">Write your first entry</button>
+    <!-- Stat row -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-val" id="i-total" style="color:var(--text)">—</div>
+        <div class="stat-label">Total Entries</div>
       </div>
-
-      <div id="new-entry-form">
-        <div class="form-title">New Entry</div>
-        <div class="form-date" id="form-date"></div>
-
-        <div class="type-selector">
-          <button class="type-btn selected" id="btn-open" onclick="setType('open')">Open</button>
-          <button class="type-btn" id="btn-soap" onclick="setType('soap')">SOAP</button>
-        </div>
-
-        <div id="open-fields">
-          <span class="section-label">Your Thoughts</span>
-          <textarea id="open-content" placeholder="Write freely..." rows="10"></textarea>
-        </div>
-
-        <div id="soap-fields" style="display:none">
-          <div class="soap-ref">
-            <span class="section-label">Scripture Reference</span>
-            <p class="section-desc">e.g. John 3:16 or Psalm 23:1-3</p>
-            <input type="text" id="soap-reference" placeholder="Book Chapter:Verse">
-          </div>
-          <span class="section-label">Observation</span>
-          <textarea id="soap-observation" placeholder="What stands out to you from this passage?" rows="5"></textarea>
-          <span class="section-label">Application</span>
-          <textarea id="soap-application" placeholder="How does this apply to your life today?" rows="5"></textarea>
-          <span class="section-label">Prayer</span>
-          <textarea id="soap-prayer" placeholder="Write your prayer..." rows="5"></textarea>
-        </div>
-
-        <div class="form-actions">
-          <button class="btn-save" id="save-btn" onclick="saveEntry()">Save to Journal</button>
-          <button class="btn-cancel" onclick="cancelEntry()">Cancel</button>
-        </div>
+      <div class="stat-card">
+        <div class="stat-val" id="i-avg-mood" style="color:var(--mood-high)">—</div>
+        <div class="stat-label">Avg Mood</div>
       </div>
+      <div class="stat-card">
+        <div class="stat-val" id="i-avg-energy" style="color:var(--gold)">—</div>
+        <div class="stat-label">Avg Energy</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="i-streak" style="color:var(--energy-high)">—</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+    </div>
 
-      <div id="entry-view"></div>
-    </main>
+    <!-- Line chart -->
+    <div class="ins-card">
+      <div class="ins-card-title">Mood &amp; Energy Over Time</div>
+      <div class="chart-wrap">
+        <svg id="trend-chart" viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#9ecfb0"></div>Mood</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#c9a96e"></div>Energy</div>
+      </div>
+    </div>
+
+    <!-- Distributions row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="ins-card" style="margin-bottom:0">
+        <div class="ins-card-title">Mood Distribution</div>
+        <div id="mood-dist"></div>
+      </div>
+      <div class="ins-card" style="margin-bottom:0">
+        <div class="ins-card-title">Energy Distribution</div>
+        <div id="energy-dist"></div>
+      </div>
+    </div>
+
+    <!-- Day of week -->
+    <div class="ins-card" style="margin-top:14px">
+      <div class="ins-card-title">Day of Week Patterns</div>
+      <div id="dow-chart"></div>
+    </div>
+
+    <!-- Top tags -->
+    <div class="ins-card">
+      <div class="ins-card-title">Top Tags</div>
+      <div id="top-tags"></div>
+    </div>
+
+    <!-- Tag cloud -->
+    <div class="ins-card">
+      <div class="ins-card-title">Tag Cloud</div>
+      <div class="tag-cloud" id="tag-cloud"></div>
+    </div>
+
+  </div>
+
+  <!-- ── Glossary ── -->
+  <div id="view-glossary" style="display:none">
+    <div class="toolbar">
+      <div class="search-wrap" style="max-width:340px">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="g-search" placeholder="Search glossary…" oninput="renderGlossary()">
+      </div>
+      <select class="filter-sel" id="g-type" onchange="renderGlossary()">
+        <option value="">All types</option>
+        <option>person</option>
+        <option>place</option>
+        <option>organization</option>
+        <option>concept</option>
+        <option>name</option>
+        <option>other</option>
+      </select>
+    </div>
+    <div id="glossary-list"></div>
+  </div>
+
+</div>
+
+<div id="lightbox" onclick="closeLb()">
+  <span id="lb-close">&times;</span>
+  <img id="lb-img" src="" alt="">
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     JOURNAL DATA — updated automatically by Claude
+     ═══════════════════════════════════════════════ -->
+<script id="journal-data" type="application/json">
+{
+  "entries": [
+    {
+      "id": "20260525-000000-ph47",
+      "date": "2026-05-25",
+      "timestamp": "2026-05-25T00:00:00",
+      "type": "open",
+      "content": "Philippians 4:6-7\n\n*\"Don't worry about anything; instead, pray about everything. Tell God what you need, and thank him for all he has done. Then you will experience God's peace, which exceeds anything we can understand. His peace will guard your hearts and minds as you live in Christ Jesus.\"* — Philippians 4:6-7 (NLT)\n\nPaul is reminding the church in Philippi that God is above all. In the beginning of Chapter 4, Paul is talking about being full of joy and then reminds and tells them not to worry.\n\nWORRY\nIn another translation it says \"Don't be anxious for anything\"! The Greek word for worry is (merimnao) which literally means to have a divided mind, or to be overly concerned. The thing here is Paul is not dismissing the concerns of life, but rather saying to not let them consume our thoughts and lives.\n\nPEACE\nThe Greek word for peace here is (eirene). This is not just surface peace, but a deep-rooted peace. It comes from understanding who God is and His peace is greater than our worry. None of this comes easy. It is a constant tension of our lives — looking past the circumstances in front of us and trusting in the One we cannot see. The pure definition of FAITH!",
+      "mood": "faithful",
+      "energy": "medium",
+      "tags": ["Philippians", "scripture-study", "worry", "anxiety", "peace", "faith", "greek-words"],
+      "images": []
+    },
+    {
+      "id": "20260528-000000-wx9k",
+      "date": "2026-05-28",
+      "timestamp": "2026-05-28T00:00:00",
+      "type": "open",
+      "content": "Who Am I — 5/28/26\nToday begins a journey. One I'm not sure I have ever taken. One of possible self discovery, possible pain, but moreover hopefully healing.\nI have admitted that I am personally not healthy. Both mentally and spiritually. I feel like the cruise has been on for a long time.\nMentally I have struggled. Struggled w/ true identity in Christ, purpose, and self worth. I have often felt unseen, even when I know He sees me.\nI was just reading in Philippians 2 where Paul tells them to \"not impress others\". That kinda stung. Maybe I have been trying that. Even though I say I don't care what others think, I do.\nThe other part in Phil. 2 is in vs. 14 — \"Do everything w/o complaining\". Ouch. This is me. Super critical. But why? How did I become so negative?\nMy hope is that today starts a new day and journey to health.",
+      "mood": "reflective",
+      "energy": "low",
+      "tags": ["identity", "healing", "mental-health", "faith", "self-worth", "Philippians", "purpose", "journey"],
+      "images": []
+    },
+    {
+      "id": "20260607-002536-a3f1",
+      "date": "2026-06-06",
+      "timestamp": "2026-06-06T00:25:36",
+      "type": "open",
+      "content": "I just spent the day with my wife out shopping. It was a great day and we spent time talking about ministry and family.",
+      "mood": "grateful",
+      "energy": "medium",
+      "tags": ["family", "marriage", "ministry", "quality-time"],
+      "images": []
+    }
+  ],
+  "glossary": [
+    {
+      "term": "merimnao",
+      "type": "concept",
+      "definition": "Greek word for worry, literally meaning 'to have a divided mind' or to be overly concerned. Used in Philippians 4:6.",
+      "first_seen": "2026-05-25",
+      "entry_ids": ["20260525-000000-ph47"]
+    },
+    {
+      "term": "eirene",
+      "type": "concept",
+      "definition": "Greek word for peace — not surface peace, but deep-rooted peace that comes from understanding who God is. Used in Philippians 4:7.",
+      "first_seen": "2026-05-25",
+      "entry_ids": ["20260525-000000-ph47"]
+    },
+    {
+      "term": "Philippi",
+      "type": "place",
+      "definition": "The city where the church Paul wrote to in the book of Philippians was located.",
+      "first_seen": "2026-05-25",
+      "entry_ids": ["20260525-000000-ph47"]
+    }
+  ]
+}
+</script>
+
+
+<!-- ── SETUP MODAL ── -->
+<div id="setup-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999;align-items:center;justify-content:center;backdrop-filter:blur(4px)">
+  <div style="background:#13161f;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:2.5rem;width:100%;max-width:440px;margin:1rem">
+    <div style="font-size:.65rem;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:#8a6f42;margin-bottom:.5rem">Connect</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:#e2d9c9;margin-bottom:1.5rem">GitHub Setup</div>
+    <label style="font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:#5a5650;display:block;margin-bottom:.4rem">Username</label>
+    <input id="gh-user" value="GrifterGaming" style="width:100%;background:#0d0f14;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:.65rem 1rem;color:#e2d9c9;font-size:.85rem;outline:none;margin-bottom:1rem">
+    <label style="font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:#5a5650;display:block;margin-bottom:.4rem">Repository</label>
+    <input id="gh-repo" value="daily-journal" style="width:100%;background:#0d0f14;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:.65rem 1rem;color:#e2d9c9;font-size:.85rem;outline:none;margin-bottom:1rem">
+    <label style="font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:#5a5650;display:block;margin-bottom:.4rem">Personal Access Token</label>
+    <input id="gh-token" type="password" placeholder="ghp_••••••••••••••••••••" style="width:100%;background:#0d0f14;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:.65rem 1rem;color:#e2d9c9;font-size:.85rem;outline:none;margin-bottom:1.5rem">
+    <button onclick="connectGitHub()" style="width:100%;background:#c9a96e;color:#0d0f14;border:none;border-radius:8px;padding:.8rem;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-weight:500">Connect Journal</button>
+    <p style="font-size:.65rem;color:#3a3830;text-align:center;margin-top:1rem;line-height:1.6">Token stored in session only — never sent anywhere except GitHub's API</p>
   </div>
 </div>
 
-<div id="toast"></div>
+<!-- ── NEW ENTRY MODAL ── -->
+<div id="new-entry-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:998;align-items:center;justify-content:center;backdrop-filter:blur(4px);overflow-y:auto">
+  <div style="background:#13161f;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:2rem;width:100%;max-width:640px;margin:2rem 1rem">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;color:#e2d9c9">New Entry</div>
+      <button onclick="closeNewEntry()" style="background:none;border:none;color:#5a5650;font-size:1.4rem;cursor:pointer;line-height:1">&times;</button>
+    </div>
+    <div id="ne-date" style="font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:#5a5650;margin-bottom:1.5rem"></div>
+
+    <!-- Type selector -->
+    <div style="display:flex;gap:.75rem;margin-bottom:1.5rem">
+      <button id="ne-btn-open" onclick="neSetType('open')" style="flex:1;padding:.65rem;border:1px solid rgba(201,169,110,0.3);background:rgba(201,169,110,0.1);color:#c9a96e;border-radius:8px;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer">Open</button>
+      <button id="ne-btn-soap" onclick="neSetType('soap')" style="flex:1;padding:.65rem;border:1px solid rgba(255,255,255,0.08);background:none;color:#5a5650;border-radius:8px;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer">SOAP</button>
+    </div>
+
+    <!-- Open fields -->
+    <div id="ne-open">
+      <div style="font-size:.6rem;letter-spacing:2.5px;text-transform:uppercase;color:#5a5650;margin-bottom:.5rem">Your Thoughts</div>
+      <textarea id="ne-content" placeholder="Write freely…" rows="10" style="width:100%;background:#0d0f14;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:.85rem 1rem;color:#e2d9c9;font-family:'Cormorant Garamond',serif;font-size:1.05rem;line-height:1.75;resize:vertical;outline:none"></textarea>
+    </div>
+
+    <!-- SOAP fields -->
+    <div id="ne-soap" style="display:none">
+      <div style="font-size:.6rem;letter-spacing:2.5px;text-transform:uppercase;color:#c9a96e;margin-bottom:.4rem">Scripture Reference</div>
+      <div style="font-size:.82rem;color:#5a5650;font-style:italic;margin-bottom:.5rem">e.g. John 3:16 or Psalm 23:1-3</div>
+      <input id="ne-ref" type="text" placeholder="Book Chapter:Verse" style="width:100%;background:#0d0f14;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:.65rem 1rem;color:#e2d9c9;font-size:.85rem;outline:none;margin-bottom:1rem">
+      <div style="font-size:.6rem;letter-spacing:2.5px;text-transform:uppercase;color:#89b4d6;margin-bottom:.4rem">Observation</div>
+      <textarea id="ne-obs" placeholder="What stands out from this passage?" rows="4" style="width:100%;background:#0d0f14;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:.85rem 1rem;color:#e2d9c9;font-family:'Cormorant Garamond',serif;font-size:1rem;line-height:1.7;resize:vertical;outline:none;margin-bottom:1rem"></textarea>
+      <div style="font-size:.6rem;letter-spacing:2.5px;text-transform:uppercase;color:#7a9e8a;margin-bottom:.4rem">Application</div>
+      <textarea id="ne-app" placeholder="How does this apply to your life today?" rows="4" style="width:100%;background:#0d0f14;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:.85rem 1rem;color:#e2d9c9;font-family:'Cormorant Garamond',serif;font-size:1rem;line-height:1.7;resize:vertical;outline:none;margin-bottom:1rem"></textarea>
+      <div style="font-size:.6rem;letter-spacing:2.5px;text-transform:uppercase;color:#c49a6a;margin-bottom:.4rem">Prayer</div>
+      <textarea id="ne-prayer" placeholder="Write your prayer…" rows="4" style="width:100%;background:#0d0f14;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:.85rem 1rem;color:#e2d9c9;font-family:'Cormorant Garamond',serif;font-size:1rem;line-height:1.7;resize:vertical;outline:none;margin-bottom:1rem"></textarea>
+    </div>
+
+    <div style="display:flex;gap:.75rem;margin-top:1rem;align-items:center">
+      <button id="ne-save-btn" onclick="saveNewEntry()" style="background:#c9a96e;color:#0d0f14;border:none;border-radius:8px;padding:.75rem 2rem;font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;font-weight:500">Save Entry</button>
+      <button onclick="closeNewEntry()" style="background:none;border:1px solid rgba(255,255,255,0.08);color:#5a5650;border-radius:8px;padding:.75rem 1.25rem;font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer">Cancel</button>
+      <div id="ne-status" style="font-size:.75rem;color:#8a6f42;margin-left:.5rem"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div id="gh-toast" style="position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);background:#13161f;border:1px solid rgba(255,255,255,0.1);color:#e2d9c9;padding:.65rem 1.25rem;border-radius:8px;font-size:.75rem;letter-spacing:.5px;transition:transform .3s ease;z-index:1000;white-space:nowrap;opacity:0"></div>
+
 
 <script>
-  let GITHUB_TOKEN = '';
-  let GITHUB_USER = 'GrifterGaming';
-  let GITHUB_REPO = 'daily-journal';
-  let journalData = [];
+// ── Score maps ──
+const MOOD_SCORE = {
+  grateful:9, joyful:9, peaceful:8, hopeful:8, faithful:8,
+  reflective:6, overwhelmed:4, anxious:3, frustrated:3, sad:2
+};
+const ENERGY_SCORE = { high:9, medium:5, low:2 };
 
-  function saveSetup() {
-    const token = document.getElementById('setup-token').value.trim();
-    const user = document.getElementById('setup-username').value.trim();
-    const repo = document.getElementById('setup-repo').value.trim();
-    if (!token || !user || !repo) { alert('Please fill in all fields.'); return; }
-    GITHUB_TOKEN = token;
-    GITHUB_USER = user;
-    GITHUB_REPO = repo;
-    document.getElementById('setup-screen').style.display = 'none';
-    document.getElementById('app').style.display = 'block';
-    loadJournal();
+function moodColor(s) {
+  return s >= 7 ? 'var(--mood-high)' : s >= 5 ? 'var(--mood-mid)' : 'var(--mood-low)';
+}
+function energyColor(s) {
+  return s >= 7 ? 'var(--energy-high)' : s >= 5 ? 'var(--energy-mid)' : 'var(--energy-low)';
+}
+
+// ── Data ──
+const raw = document.getElementById('journal-data').textContent;
+const DB  = JSON.parse(raw);
+const ALL = (DB.entries || []).slice().sort((a,b) => a.date.localeCompare(b.date));
+
+// ── Header count ──
+document.getElementById('header-sub').textContent =
+  ALL.length === 1 ? '1 entry' : `${ALL.length} entries`;
+
+// ── Tab switching ──
+function showTab(t) {
+  document.getElementById('view-entries').style.display  = t==='entries'  ? 'block' : 'none';
+  document.getElementById('view-insights').style.display = t==='insights' ? 'block' : 'none';
+  document.getElementById('view-glossary').style.display = t==='glossary' ? 'block' : 'none';
+  document.querySelectorAll('.tab-btn').forEach((b,i) =>
+    b.classList.toggle('active',
+      (i===0&&t==='entries')||(i===1&&t==='insights')||(i===2&&t==='glossary')));
+  if (t === 'insights') buildInsights();
+  if (t === 'glossary') renderGlossary();
+}
+
+// ── Format date ──
+function fmtDate(ts) {
+  const d = new Date(ts);
+  return {
+    weekday: d.toLocaleDateString('en-US', { weekday:'long' }),
+    full:    d.toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' })
+  };
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+function renderContent(s) {
+  return String(s||'')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/\*([^*\n]+)\*/g,'<em>$1</em>')
+    .replace(/\n/g,'<br>');
+}
+
+// ── Filter tag click ──
+function filterTag(t) {
+  showTab('entries');
+  document.getElementById('search').value = t;
+  render();
+}
+
+// ── Render entries ──
+function render() {
+  const q  = document.getElementById('search').value.toLowerCase();
+  const fm = document.getElementById('f-mood').value;
+  const ft = document.getElementById('f-type').value;
+
+  const list = [...ALL].reverse().filter(e => {
+    if (fm && e.mood !== fm)   return false;
+    if (ft && e.type !== ft)   return false;
+    if (q && !JSON.stringify(e).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const el = document.getElementById('entries-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty"><p>No entries found.</p></div>';
+    return;
   }
 
-  async function ghFetch(path, options = {}) {
-    const url = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/${path}`;
-    const res = await fetch(url, {
-      ...options,
-      headers: {
-        'Authorization': `Bearer ${GITHUB_TOKEN}`,
-        'Accept': 'application/vnd.github+json',
-        'Content-Type': 'application/json',
-        ...(options.headers || {})
-      }
-    });
-    return res;
-  }
+  el.innerHTML = list.map(e => {
+    const { weekday, full } = fmtDate(e.timestamp || e.date);
+    const ms = MOOD_SCORE[e.mood]   ?? 5;
+    const es = ENERGY_SCORE[e.energy] ?? 5;
+    const mc = moodColor(ms);
+    const ec = energyColor(es);
 
-  async function getFileSHA() {
-    try {
-      const res = await ghFetch('contents/journal.json');
-      if (res.ok) {
-        const data = await res.json();
-        return { sha: data.sha, content: JSON.parse(atob(data.content.replace(/\n/g, ''))) };
-      }
-    } catch(e) {}
-    return { sha: null, content: [] };
-  }
+    const tags = (e.tags||[]).map(t =>
+      `<span class="etag" onclick="filterTag('${esc(t)}')">${esc(t)}</span>`
+    ).join('');
 
-  async function pushToGitHub(entries) {
-    const { sha } = await getFileSHA();
-    const content = btoa(unescape(encodeURIComponent(JSON.stringify(entries, null, 2))));
-    const body = {
-      message: `Journal entry — ${new Date().toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})}`,
-      content,
-      ...(sha ? { sha } : {})
-    };
-    const res = await ghFetch('contents/journal.json', { method: 'PUT', body: JSON.stringify(body) });
-    return res.ok;
-  }
+    const summary = e.summary
+      ? `<div class="entry-summary">${esc(e.summary)}</div>` : '';
 
-  async function loadJournal() {
-    showToast('Loading journal...', 'loading');
-    const { content } = await getFileSHA();
-    journalData = content || [];
-    renderSidebar();
-    if (journalData.length === 0) {
-      document.getElementById('empty-state').style.display = 'flex';
+    let body;
+    if (e.type === 'soap') {
+      body = `<div class="soap-fields">
+        ${e.scripture_ref||e.scripture ? `<div>
+          <div class="soap-field-label sl-s">Scripture${e.scripture_ref ? ' · '+esc(e.scripture_ref) : ''}</div>
+          <div class="soap-field-content scripture-text">${esc(e.scripture||'')}</div>
+        </div>` : ''}
+        ${e.observation ? `<div>
+          <div class="soap-field-label sl-o">Observation</div>
+          <div class="soap-field-content">${esc(e.observation)}</div>
+        </div>` : ''}
+        ${e.application ? `<div>
+          <div class="soap-field-label sl-a">Application</div>
+          <div class="soap-field-content">${esc(e.application)}</div>
+        </div>` : ''}
+        ${e.prayer ? `<div>
+          <div class="soap-field-label sl-p">Prayer</div>
+          <div class="soap-field-content">${esc(e.prayer)}</div>
+        </div>` : ''}
+      </div>`;
     } else {
-      viewEntry(journalData[journalData.length - 1]);
-    }
-    hideToast();
-  }
-
-  async function fetchScripture(reference) {
-    try {
-      const encoded = encodeURIComponent(reference);
-      const res = await fetch(`https://bible-api.com/${encoded}?translation=kjv`);
-      if (res.ok) {
-        const data = await res.json();
-        return { text: data.text.trim(), reference: data.reference };
-      }
-    } catch(e) {}
-    return null;
-  }
-
-  async function inferMoodEnergy(text) {
-    try {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 200,
-          messages: [{
-            role: 'user',
-            content: `Read this journal entry and respond ONLY with a JSON object with two keys: "mood" (a single evocative word or short phrase describing the emotional tone, e.g. Grateful, Peaceful, Joyful, Reflective, Hopeful) and "energy" (a single word or short phrase describing the energy level, e.g. Calm & Grounded, Energized, Relaxed & Present, Contemplative). No preamble, no markdown, just the JSON.\n\nEntry: ${text}`
-          }]
-        })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const raw = data.content[0].text.replace(/```json|```/g,'').trim();
-        return JSON.parse(raw);
-      }
-    } catch(e) {}
-    return { mood: 'Reflective', energy: 'Calm' };
-  }
-
-  let currentType = 'open';
-
-  function setType(type) {
-    currentType = type;
-    document.getElementById('open-fields').style.display = type === 'open' ? 'block' : 'none';
-    document.getElementById('soap-fields').style.display = type === 'soap' ? 'block' : 'none';
-    document.getElementById('btn-open').classList.toggle('selected', type === 'open');
-    document.getElementById('btn-soap').classList.toggle('selected', type === 'soap');
-  }
-
-  function showNewEntry() {
-    document.getElementById('empty-state').style.display = 'none';
-    document.getElementById('entry-view').style.display = 'none';
-    document.getElementById('new-entry-form').style.display = 'block';
-    document.getElementById('form-date').textContent = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
-    setType('open');
-    document.querySelectorAll('textarea, input[type=text]').forEach(el => el.value = '');
-  }
-
-  function cancelEntry() {
-    document.getElementById('new-entry-form').style.display = 'none';
-    if (journalData.length > 0) viewEntry(journalData[journalData.length - 1]);
-    else document.getElementById('empty-state').style.display = 'flex';
-  }
-
-  async function saveEntry() {
-    const btn = document.getElementById('save-btn');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>Saving...';
-
-    try {
-      const now = new Date();
-      const id = `entry_${now.toISOString().replace(/[:.]/g,'_')}`;
-      let entry = {
-        id,
-        date: now.toISOString().split('T')[0],
-        timestamp: now.toISOString(),
-        type: currentType,
-        images: []
-      };
-
-      let fullText = '';
-
-      if (currentType === 'open') {
-        const content = document.getElementById('open-content').value.trim();
-        if (!content) { showToast('Please write something first.', 'error'); btn.disabled = false; btn.textContent = 'Save to Journal'; return; }
-        entry.content = content;
-        fullText = content;
-      } else {
-        const ref = document.getElementById('soap-reference').value.trim();
-        const obs = document.getElementById('soap-observation').value.trim();
-        const app = document.getElementById('soap-application').value.trim();
-        const prayer = document.getElementById('soap-prayer').value.trim();
-        if (!ref) { showToast('Please enter a Scripture reference.', 'error'); btn.disabled = false; btn.textContent = 'Save to Journal'; return; }
-
-        showToast('Looking up Scripture...', 'loading');
-        const scripture = await fetchScripture(ref);
-        entry.soap = {
-          scripture_reference: scripture ? scripture.reference : ref,
-          scripture_text: scripture ? scripture.text : '',
-          observation: obs,
-          application: app,
-          prayer
-        };
-        fullText = `${obs} ${app} ${prayer}`;
-      }
-
-      showToast('Analyzing mood & energy...', 'loading');
-      const { mood, energy } = await inferMoodEnergy(fullText);
-      entry.mood = { label: mood };
-      entry.energy = { label: energy };
-
-      journalData.push(entry);
-
-      showToast('Saving to GitHub...', 'loading');
-      const ok = await pushToGitHub(journalData);
-
-      if (ok) {
-        renderSidebar();
-        viewEntry(entry);
-        document.getElementById('new-entry-form').style.display = 'none';
-        showToast('Entry saved to GitHub ✓', 'success');
-      } else {
-        journalData.pop();
-        showToast('GitHub save failed. Check your token.', 'error');
-      }
-    } catch(e) {
-      showToast('Something went wrong. Try again.', 'error');
+      body = `<div class="entry-content">${renderContent(e.content||'')}</div>`;
     }
 
-    btn.disabled = false;
-    btn.textContent = 'Save to Journal';
-  }
+    const imgs = (e.images||[]).filter(Boolean).map(f =>
+      `<img src="images/${esc(f)}" loading="lazy" onclick="openLb('images/${esc(f)}')">`
+    ).join('');
 
-  function renderSidebar() {
-    const list = document.getElementById('entries-list');
-    if (journalData.length === 0) {
-      list.innerHTML = '<div style="padding:1.5rem;font-style:italic;color:var(--muted);font-size:0.9rem;">No entries yet.</div>';
-      return;
-    }
-    list.innerHTML = [...journalData].reverse().map(entry => {
-      const d = new Date(entry.date + 'T12:00:00');
-      const dateStr = d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
-      const preview = entry.type === 'open' ? entry.content : (entry.soap?.observation || entry.soap?.scripture_reference || 'SOAP Entry');
-      return `
-        <div class="entry-item" onclick='viewEntry(${JSON.stringify(entry)})' id="item-${entry.id}">
-          <div class="entry-item-date">${dateStr}</div>
-          <div class="entry-item-title">${preview.slice(0,50)}${preview.length>50?'…':''}</div>
-          <div class="entry-item-meta">
-            <span class="tag tag-${entry.type}">${entry.type.toUpperCase()}</span>
-            <span class="tag tag-mood">${entry.mood?.label || ''}</span>
-          </div>
-        </div>`;
-    }).join('');
-  }
-
-  function viewEntry(entry) {
-    document.getElementById('new-entry-form').style.display = 'none';
-    document.getElementById('empty-state').style.display = 'none';
-    const view = document.getElementById('entry-view');
-    view.style.display = 'block';
-
-    const d = new Date(entry.date + 'T12:00:00');
-    const dateStr = d.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
-
-    let content = '';
-    if (entry.type === 'open') {
-      content = `
-        <div class="section-block">
-          <div class="section-block-label">Entry</div>
-          <p>${entry.content.replace(/\n/g,'<br>')}</p>
-        </div>`;
-    } else {
-      const s = entry.soap || {};
-      content = `
-        <div class="section-block">
-          <div class="section-block-label">Scripture</div>
-          <div class="scripture-text">${s.scripture_text || '(Scripture text unavailable)'}</div>
-          <span class="scripture-ref">— ${s.scripture_reference}</span>
+    return `
+    <div class="entry-card ${e.type}">
+      <div class="entry-top">
+        <div>
+          <div class="entry-weekday">${esc(weekday)}</div>
+          <div class="entry-date">${esc(full)}</div>
         </div>
-        ${s.observation ? `<div class="section-block"><div class="section-block-label">Observation</div><p>${s.observation.replace(/\n/g,'<br>')}</p></div>` : ''}
-        ${s.application ? `<div class="section-block"><div class="section-block-label">Application</div><p>${s.application.replace(/\n/g,'<br>')}</p></div>` : ''}
-        ${s.prayer ? `<div class="section-block"><div class="section-block-label">Prayer</div><p>${s.prayer.replace(/\n/g,'<br>')}</p></div>` : ''}`;
-    }
+        <span class="type-badge type-${e.type}">${e.type === 'soap' ? 'SOAP' : 'Open'}</span>
+      </div>
 
-    view.innerHTML = `
-      <div class="entry-header">
-        <div class="entry-date">${dateStr}</div>
-        <div class="entry-title">${entry.type === 'soap' ? 'SOAP Study' : 'Open Journal'}</div>
-        <div class="entry-badges">
-          <span class="tag tag-${entry.type}">${entry.type.toUpperCase()}</span>
-          ${entry.mood ? `<span class="badge badge-mood">Mood — ${entry.mood.label}</span>` : ''}
-          ${entry.energy ? `<span class="badge badge-energy">Energy — ${entry.energy.label}</span>` : ''}
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-label">Mood</span>
+          <span class="metric-name" style="color:${mc}">${esc(e.mood||'—')}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${ms*10}%;background:${mc}"></div></div>
+          <span class="metric-score">${ms}/10</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Energy</span>
+          <span class="metric-name" style="color:${ec}">${esc(e.energy||'—')}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${es*10}%;background:${ec}"></div></div>
+          <span class="metric-score">${es}/10</span>
         </div>
       </div>
-      <hr class="divider">
-      ${content}`;
+
+      ${tags ? `<div class="entry-tags">${tags}</div>` : ''}
+      ${summary}
+      ${summary || tags ? '<hr class="entry-rule">' : ''}
+      ${body}
+      ${imgs ? `<div class="entry-images">${imgs}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ── helpers ──
+function distRows(counts, colorFn, total) {
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([label,count]) => {
+    const pct = Math.round(count/total*100);
+    const color = colorFn(label);
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span style="font-size:.78rem;text-transform:capitalize;width:88px;flex-shrink:0;color:var(--text-dim)">${esc(label)}</span>
+      <div style="flex:1;height:4px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;border-radius:99px;background:${color}"></div>
+      </div>
+      <span style="font-size:.72rem;color:var(--text-muted);width:20px;text-align:right">${count}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── Build insights ──
+function buildInsights() {
+  const n = ALL.length;
+  document.getElementById('i-total').textContent = n;
+  if (!n) return;
+
+  const sorted = [...ALL].sort((a,b) => a.timestamp.localeCompare(b.timestamp));
+
+  // ── Avg mood ──
+  const avgM = ALL.reduce((s,e) => s+(MOOD_SCORE[e.mood]??5),0)/n;
+  document.getElementById('i-avg-mood').textContent = avgM.toFixed(1);
+
+  // ── Avg energy ──
+  const avgE = ALL.reduce((s,e) => s+(ENERGY_SCORE[e.energy]??5),0)/n;
+  document.getElementById('i-avg-energy').textContent = avgE.toFixed(1);
+
+  // ── Day streak ──
+  const entryDates = new Set(ALL.map(e => e.date));
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    if (entryDates.has(key)) streak++;
+    else if (i > 0) break;
+  }
+  document.getElementById('i-streak').textContent = streak;
+
+  // ── SVG line chart ──
+  const chartData = sorted.map(e => ({
+    label: new Date(e.timestamp).toLocaleDateString('en-US',{month:'short',day:'numeric'}),
+    mood:   MOOD_SCORE[e.mood]   ?? 5,
+    energy: ENERGY_SCORE[e.energy] ?? 5,
+  }));
+
+  const W=680, H=200, PL=38, PR=16, PT=16, PB=40;
+  const cw = W-PL-PR, ch = H-PT-PB;
+  const xStep = chartData.length > 1 ? cw/(chartData.length-1) : cw/2;
+
+  function px(i)  { return PL + (chartData.length>1 ? i*xStep : cw/2); }
+  function py(v)  { return PT + ch - (v/10)*ch; }
+
+  // Grid lines
+  let svg = '';
+  [0,2,4,6,8,10].forEach(v => {
+    const y = py(v);
+    svg += `<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="rgba(255,255,255,.06)" stroke-width="1"/>`;
+    svg += `<text x="${PL-6}" y="${y+4}" text-anchor="end" font-size="9" fill="rgba(255,255,255,.25)">${v}</text>`;
+  });
+
+  // X labels (show max 8 evenly)
+  const step = Math.max(1, Math.ceil(chartData.length/8));
+  chartData.forEach((d,i) => {
+    if (i % step === 0 || i === chartData.length-1) {
+      svg += `<text x="${px(i)}" y="${H-6}" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.25)">${d.label}</text>`;
+    }
+  });
+
+  // Lines
+  function polyline(key, color) {
+    if (chartData.length === 1) {
+      return `<circle cx="${px(0)}" cy="${py(chartData[0][key])}" r="4" fill="${color}"/>`;
+    }
+    const pts = chartData.map((d,i) => `${px(i)},${py(d[key])}`).join(' ');
+    return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>` +
+      chartData.map((d,i) => `<circle cx="${px(i)}" cy="${py(d[key])}" r="3.5" fill="${color}"><title>${d.label}: ${d[key]}/10</title></circle>`).join('');
   }
 
-  function showToast(msg, type = 'loading') {
-    const t = document.getElementById('toast');
-    t.className = `${type} show`;
-    t.innerHTML = type === 'loading' ? `<span class="spinner"></span>${msg}` : msg;
+  svg += polyline('energy', '#c9a96e');
+  svg += polyline('mood',   '#9ecfb0');
+
+  document.getElementById('trend-chart').innerHTML = svg;
+
+  // ── Mood distribution ──
+  const moodCounts = {};
+  ALL.forEach(e => { if(e.mood) moodCounts[e.mood]=(moodCounts[e.mood]||0)+1; });
+  document.getElementById('mood-dist').innerHTML =
+    distRows(moodCounts, l => moodColor(MOOD_SCORE[l]??5), n);
+
+  // ── Energy distribution ──
+  const energyCounts = {};
+  ALL.forEach(e => { if(e.energy) energyCounts[e.energy]=(energyCounts[e.energy]||0)+1; });
+  document.getElementById('energy-dist').innerHTML =
+    distRows(energyCounts, l => energyColor(ENERGY_SCORE[l]??5), n);
+
+  // ── Day of week patterns ──
+  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const dowCount = {}, dowMoodSum = {}, dowEnergySum = {};
+  DAYS.forEach(d => { dowCount[d]=0; dowMoodSum[d]=0; dowEnergySum[d]=0; });
+  ALL.forEach(e => {
+    const day = DAYS[new Date(e.timestamp).getDay()];
+    dowCount[day]++;
+    dowMoodSum[day]   += MOOD_SCORE[e.mood]??5;
+    dowEnergySum[day] += ENERGY_SCORE[e.energy]??5;
+  });
+  const maxCount = Math.max(...DAYS.map(d=>dowCount[d]),1);
+  document.getElementById('dow-chart').innerHTML = DAYS.map(day => {
+    const c  = dowCount[day];
+    const pct = Math.round(c/maxCount*100);
+    const avgMoodD   = c ? (dowMoodSum[day]/c).toFixed(1)   : '—';
+    const avgEnergyD = c ? (dowEnergySum[day]/c).toFixed(1) : '—';
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span style="font-size:.76rem;width:88px;flex-shrink:0;color:var(--text-dim)">${day}</span>
+      <div style="flex:1;height:6px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;border-radius:99px;background:var(--gold-dim);opacity:.8"></div>
+      </div>
+      <span style="font-size:.7rem;color:var(--text-muted);width:70px;text-align:right;flex-shrink:0">
+        ${c ? `${c} entr${c===1?'y':'ies'}` : '<span style="opacity:.4">—</span>'}
+      </span>
+      <span style="font-size:.7rem;color:var(--mood-high);width:36px;text-align:right;flex-shrink:0" title="avg mood">${avgMoodD !== '—' ? '↑'+avgMoodD : ''}</span>
+    </div>`;
+  }).join('');
+
+  // ── Top tags ──
+  const tgc = {};
+  ALL.forEach(e => (e.tags||[]).forEach(t => { tgc[t]=(tgc[t]||0)+1; }));
+  const tagMax = Math.max(...Object.values(tgc),1);
+  const topTagsSorted = Object.entries(tgc).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  document.getElementById('top-tags').innerHTML = topTagsSorted.map(([t,c]) => {
+    const pct = Math.round(c/tagMax*100);
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer" onclick="filterTag('${esc(t)}')">
+      <span style="font-size:.78rem;width:110px;flex-shrink:0;color:var(--text-dim)">${esc(t)}</span>
+      <div style="flex:1;height:4px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;border-radius:99px;background:var(--sage)"></div>
+      </div>
+      <span style="font-size:.72rem;color:var(--text-muted);width:20px;text-align:right">${c}</span>
+    </div>`;
+  }).join('');
+
+  // ── Tag cloud ──
+  document.getElementById('tag-cloud').innerHTML =
+    Object.entries(tgc).sort((a,b)=>b[1]-a[1]).map(([t,c]) => {
+      const sz = c/tagMax>=.66 ? 'ct-lg' : c/tagMax>=.33 ? 'ct-md' : 'ct-sm';
+      return `<span class="cloud-tag ${sz}" onclick="filterTag('${esc(t)}')">${esc(t)}</span>`;
+    }).join('');
+}
+
+// ── Render glossary ──
+function renderGlossary() {
+  const glossary = DB.glossary || [];
+  const q  = (document.getElementById('g-search').value||'').toLowerCase();
+  const ft = document.getElementById('g-type').value;
+
+  const filtered = glossary.filter(g => {
+    if (ft && g.type !== ft) return false;
+    if (q && !JSON.stringify(g).toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a,b) => a.term.localeCompare(b.term));
+
+  const el = document.getElementById('glossary-list');
+  if (!filtered.length) {
+    el.innerHTML = `<div class="gloss-empty">
+      <p>${glossary.length === 0
+        ? 'The glossary is empty — terms will appear here as you journal.'
+        : 'No terms match your search.'}</p>
+    </div>`;
+    return;
   }
 
-  function hideToast() {
-    setTimeout(() => { document.getElementById('toast').classList.remove('show'); }, 2000);
+  el.innerHTML = `<div class="glossary-grid">${filtered.map(g => {
+    const firstDate = g.first_seen
+      ? new Date(g.first_seen).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})
+      : '';
+    const refs = (g.entry_ids||[]).length;
+    return `<div class="gloss-card">
+      <div class="gloss-top">
+        <div class="gloss-term">${esc(g.term)}</div>
+        <span class="gloss-type">${esc(g.type||'other')}</span>
+      </div>
+      <div class="gloss-def">${esc(g.definition||'—')}</div>
+      <div class="gloss-meta">${firstDate ? `First seen ${firstDate}` : ''}${refs ? ` · ${refs} entr${refs===1?'y':'ies'}` : ''}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function openLb(src) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLb() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+
+// ══════════════════════════════════════════
+// GITHUB INTEGRATION + NEW ENTRY
+// ══════════════════════════════════════════
+
+let GH_TOKEN = '';
+let GH_USER  = 'GrifterGaming';
+let GH_REPO  = 'daily-journal';
+let neType   = 'open';
+
+// ── Add "New Entry" button to header ──
+(function injectHeaderBtn() {
+  const hdr = document.querySelector('header');
+  if (!hdr) return;
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex;gap:10px;justify-content:center;padding:12px 0 0';
+  wrap.innerHTML = `
+    <button onclick="openNewEntry()" style="background:rgba(201,169,110,0.1);border:1px solid rgba(201,169,110,0.25);color:#c9a96e;border-radius:8px;padding:7px 20px;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer">+ New Entry</button>
+    <button onclick="openSetup()" id="gh-status-btn" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#5a5650;border-radius:8px;padding:7px 16px;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer">⚙ GitHub</button>
+  `;
+  hdr.appendChild(wrap);
+})();
+
+// ── Setup modal ──
+function openSetup() {
+  const m = document.getElementById('setup-modal');
+  m.style.display = 'flex';
+}
+function connectGitHub() {
+  const token = document.getElementById('gh-token').value.trim();
+  const user  = document.getElementById('gh-user').value.trim();
+  const repo  = document.getElementById('gh-repo').value.trim();
+  if (!token) { alert('Please enter your Personal Access Token.'); return; }
+  GH_TOKEN = token; GH_USER = user; GH_REPO = repo;
+  document.getElementById('setup-modal').style.display = 'none';
+  document.getElementById('gh-status-btn').style.color = '#7a9e8a';
+  document.getElementById('gh-status-btn').textContent = '✓ GitHub';
+  showToast('GitHub connected ✓');
+}
+
+// ── New entry modal ──
+function openNewEntry() {
+  document.getElementById('ne-date').textContent =
+    new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  document.querySelectorAll('#new-entry-modal textarea, #new-entry-modal input[type=text]').forEach(el => el.value='');
+  neSetType('open');
+  document.getElementById('new-entry-modal').style.display = 'flex';
+}
+function closeNewEntry() {
+  document.getElementById('new-entry-modal').style.display = 'none';
+  document.getElementById('ne-status').textContent = '';
+  document.getElementById('ne-save-btn').disabled = false;
+  document.getElementById('ne-save-btn').textContent = 'Save Entry';
+}
+function neSetType(t) {
+  neType = t;
+  document.getElementById('ne-open').style.display = t==='open' ? 'block' : 'none';
+  document.getElementById('ne-soap').style.display = t==='soap' ? 'block' : 'none';
+  const btnOpen = document.getElementById('ne-btn-open');
+  const btnSoap = document.getElementById('ne-btn-soap');
+  if (t==='open') {
+    btnOpen.style.cssText += ';border-color:rgba(201,169,110,0.3);background:rgba(201,169,110,0.1);color:#c9a96e';
+    btnSoap.style.cssText += ';border-color:rgba(255,255,255,0.08);background:none;color:#5a5650';
+  } else {
+    btnSoap.style.cssText += ';border-color:rgba(122,158,138,0.3);background:rgba(122,158,138,0.1);color:#7a9e8a';
+    btnOpen.style.cssText += ';border-color:rgba(255,255,255,0.08);background:none;color:#5a5650';
   }
+}
+
+// ── Bible API ──
+async function fetchScripture(ref) {
+  try {
+    const res = await fetch(`https://bible-api.com/${encodeURIComponent(ref)}?translation=kjv`);
+    if (res.ok) { const d=await res.json(); return {text:d.text.trim(), reference:d.reference}; }
+  } catch(e) {}
+  return null;
+}
+
+// ── Claude analysis ──
+async function analyzeEntry(text) {
+  try {
+    const existing = (DB.glossary||[]).map(g=>g.term).join(', ');
+    const prompt = `Analyze this journal entry. Respond ONLY with a valid JSON object — no preamble, no markdown fences.
+
+Keys required:
+- "mood": one word from this list only: grateful, joyful, peaceful, hopeful, reflective, faithful, anxious, sad, frustrated, overwhelmed
+- "energy": one word from this list only: high, medium, low
+- "tags": array of 3-6 lowercase keyword strings
+- "new_glossary_terms": array of NEW Greek/Hebrew words, biblical concepts, or biblical places NOT already in [${existing}]. Each: {"term":string,"type":"greek"|"hebrew"|"concept"|"place","definition":string}
+
+Entry: ${text}`;
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:800,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    if (res.ok) {
+      const d = await res.json();
+      const raw = d.content[0].text.replace(/```json|```/g,'').trim();
+      return JSON.parse(raw);
+    }
+  } catch(e) {}
+  return { mood:'reflective', energy:'medium', tags:[], new_glossary_terms:[] };
+}
+
+// ── GitHub push ──
+async function ghGetSHA() {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/index.html`,{
+      headers:{'Authorization':`Bearer ${GH_TOKEN}`,'Accept':'application/vnd.github+json'}
+    });
+    if (res.ok) { const d=await res.json(); return d.sha; }
+  } catch(e) {}
+  return null;
+}
+
+async function pushHTMLToGitHub(newDB) {
+  // Serialize the updated DB into the embedded script tag
+  const jsonStr = JSON.stringify(newDB, null, 2);
+  const currentHTML = document.documentElement.outerHTML;
+  const updated = currentHTML.replace(
+    /(<script id="journal-data" type="application\/json">\s*)[\s\S]*?(\s*<\/script>)/,
+    `$1\n${jsonStr}\n$2`
+  );
+  const sha = await ghGetSHA();
+  const content = btoa(unescape(encodeURIComponent(updated)));
+  const body = {
+    message: `Journal entry — ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`,
+    content,
+    ...(sha ? {sha} : {})
+  };
+  const res = await fetch(`https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/index.html`,{
+    method:'PUT',
+    headers:{'Authorization':`Bearer ${GH_TOKEN}`,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  return res.ok;
+}
+
+// ── Save new entry ──
+async function saveNewEntry() {
+  if (!GH_TOKEN) { openSetup(); return; }
+  const btn = document.getElementById('ne-save-btn');
+  const status = document.getElementById('ne-status');
+  btn.disabled = true;
+
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const id = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}-${Math.random().toString(36).slice(2,6)}`;
+
+  let entry = { id, date:now.toISOString().split('T')[0], timestamp:now.toISOString(), type:neType, images:[] };
+  let analysisText = '';
+
+  if (neType === 'open') {
+    const content = document.getElementById('ne-content').value.trim();
+    if (!content) { status.textContent='Please write something.'; btn.disabled=false; return; }
+    entry.content = content;
+    analysisText = content;
+  } else {
+    const ref    = document.getElementById('ne-ref').value.trim();
+    if (!ref) { status.textContent='Please enter a Scripture reference.'; btn.disabled=false; return; }
+    const obs    = document.getElementById('ne-obs').value.trim();
+    const app    = document.getElementById('ne-app').value.trim();
+    const prayer = document.getElementById('ne-prayer').value.trim();
+
+    status.textContent = 'Looking up Scripture…';
+    btn.textContent = 'Working…';
+    const scripture = await fetchScripture(ref);
+    entry.scripture_ref = scripture ? scripture.reference : ref;
+    entry.scripture     = scripture ? scripture.text : '';
+    entry.observation   = obs;
+    entry.application   = app;
+    entry.prayer        = prayer;
+    analysisText = `${ref} ${obs} ${app} ${prayer}`;
+  }
+
+  status.textContent = 'Analyzing…';
+  const analysis = await analyzeEntry(analysisText);
+  entry.mood   = analysis.mood   || 'reflective';
+  entry.energy = analysis.energy || 'medium';
+  entry.tags   = analysis.tags   || [];
+
+  // Update glossary
+  const today = now.toISOString().split('T')[0];
+  for (const term of (analysis.new_glossary_terms||[])) {
+    const exists = DB.glossary.find(g => g.term.toLowerCase()===term.term.toLowerCase());
+    if (!exists) {
+      DB.glossary.push({ term:term.term, type:term.type||'concept', definition:term.definition, first_seen:today, entry_ids:[entry.id] });
+    } else if (!exists.entry_ids.includes(entry.id)) {
+      exists.entry_ids.push(entry.id);
+    }
+  }
+
+  DB.entries.push(entry);
+  ALL.push(entry);
+  ALL.sort((a,b)=>a.date.localeCompare(b.date));
+
+  status.textContent = 'Saving to GitHub…';
+  const ok = await pushHTMLToGitHub(DB);
+  if (ok) {
+    render();
+    document.getElementById('header-sub').textContent = ALL.length===1?'1 entry':`${ALL.length} entries`;
+    closeNewEntry();
+    showToast('Entry saved ✓');
+  } else {
+    DB.entries.pop(); ALL.pop();
+    status.textContent = 'GitHub save failed — check your token.';
+    btn.disabled = false; btn.textContent = 'Save Entry';
+  }
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('gh-toast');
+  t.textContent = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(80px)'; }, 3000);
+}
+
+render();
 </script>
 </body>
 </html>
