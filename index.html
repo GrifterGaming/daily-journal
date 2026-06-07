@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1612;
+    --parchment: #f5f0e8;
+    --cream: #ede8dc;
+    --gold: #b8860b;
+    --gold-light: #d4a843;
+    --rust: #8b3a2a;
+    --muted: #7a7060;
+    --border: #c8bfa8;
+    --shadow: rgba(26,22,18,0.12);
+  }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: var(--parchment);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SETUP SCREEN ── */
+  #setup-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 2rem;
+  }
+
+  #setup-screen h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 300;
+    color: var(--gold-light);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+
+  #setup-screen p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 3rem;
+    letter-spacing: 0.05em;
+    text-align: center;
+  }
+
+  .setup-card {
+    background: #242018;
+    border: 1px solid #3a342a;
+    border-radius: 4px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 460px;
+  }
+
+  .setup-card label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .setup-card input {
+    width: 100%;
+    background: #1a1612;
+    border: 1px solid #3a342a;
+    border-radius: 3px;
+    padding: 0.75rem 1rem;
+    color: var(--parchment);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    margin-bottom: 1.5rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .setup-card input:focus { border-color: var(--gold); }
+  .setup-card input[type="password"] { letter-spacing: 0.1em; }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    padding: 0.9rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background 0.2s;
+  }
+
+  .btn-primary:hover { background: var(--gold-light); }
+
+  .setup-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: #5a5040;
+    margin-top: 1rem;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  /* ── MAIN APP ── */
+  #app { display: none; position: relative; z-index: 1; }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(245,240,232,0.9);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-title {
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+  }
+
+  .header-title span { color: var(--gold); font-style: italic; }
+
+  .header-actions { display: flex; gap: 0.75rem; align-items: center; }
+
+  .btn-new {
+    background: var(--ink);
+    color: var(--parchment);
+    border: none;
+    padding: 0.5rem 1.25rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background 0.2s;
+  }
+
+  .btn-new:hover { background: var(--gold); color: var(--ink); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: calc(100vh - 73px);
+  }
+
+  aside {
+    border-right: 1px solid var(--border);
+    background: var(--cream);
+    overflow-y: auto;
+    max-height: calc(100vh - 73px);
+    position: sticky;
+    top: 73px;
+  }
+
+  .sidebar-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .entry-item {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .entry-item:hover { background: var(--parchment); }
+  .entry-item.active { background: var(--parchment); border-left: 3px solid var(--gold); }
+
+  .entry-item-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+  }
+
+  .entry-item-title {
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .entry-item-meta { display: flex; gap: 0.5rem; align-items: center; }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+
+  .tag-soap { background: #2a3a1a; color: #8fbe5a; }
+  .tag-open { background: #1a2a3a; color: #5aaabe; }
+  .tag-mood { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+  main { padding: 2.5rem 3rem; max-width: 780px; }
+
+  #new-entry-form { display: none; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .form-title {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .form-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 2rem;
+  }
+
+  .type-selector { display: flex; gap: 1rem; margin-bottom: 2rem; }
+
+  .type-btn {
+    flex: 1;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+
+  .type-btn.selected { background: var(--ink); color: var(--parchment); border-color: var(--ink); }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .section-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 0.5rem;
+  }
+
+  textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.5);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--ink);
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus { border-color: var(--gold); }
+
+  .soap-ref input {
+    width: 100%;
+    background: rgba(255,255,255,0.5);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.75rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--ink);
+    outline: none;
+    margin-bottom: 0.75rem;
+    transition: border-color 0.2s;
+  }
+
+  .soap-ref input:focus { border-color: var(--gold); }
+
+  .form-actions { display: flex; gap: 1rem; margin-top: 1rem; }
+
+  .btn-save {
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    padding: 0.75rem 2rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background 0.2s;
+  }
+
+  .btn-save:hover { background: var(--gold-light); }
+  .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-cancel {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+
+  #entry-view { display: none; animation: fadeIn 0.3s ease; }
+
+  .entry-header { margin-bottom: 2rem; }
+
+  .entry-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+
+  .entry-title {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 300;
+    font-style: italic;
+    margin-bottom: 1rem;
+  }
+
+  .entry-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  .badge-mood { background: #2a1a1a; color: #be8f5a; border: 1px solid #5a3a2a; }
+  .badge-energy { background: #1a1a2a; color: #5a8fbe; border: 1px solid #2a3a5a; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+  .section-block { margin-bottom: 2rem; }
+
+  .section-block-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-block-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .section-block p { font-size: 1.05rem; line-height: 1.75; color: var(--ink); }
+
+  .scripture-text {
+    background: rgba(184,134,11,0.06);
+    border-left: 3px solid var(--gold);
+    padding: 1rem 1.25rem;
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 1.75;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .scripture-ref {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gold);
+    margin-top: 0.5rem;
+    display: block;
+  }
+
+  #empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  #empty-state .big-letter {
+    font-size: 8rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  #empty-state p { font-size: 1rem; font-style: italic; margin-bottom: 1.5rem; }
+
+  #toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--ink);
+    color: var(--parchment);
+    padding: 0.75rem 1.5rem;
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    transition: transform 0.3s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  #toast.success { border-top: 2px solid var(--gold); }
+  #toast.error { border-top: 2px solid var(--rust); }
+
+  .spinner {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 0.5rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; max-height: 250px; }
+    main { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="setup-screen">
+  <h1>Daily Journal</h1>
+  <p>Enter your GitHub credentials to connect</p>
+  <div class="setup-card">
+    <label>GitHub Username</label>
+    <input type="text" id="setup-username" placeholder="GrifterGaming" value="GrifterGaming">
+    <label>Repository Name</label>
+    <input type="text" id="setup-repo" placeholder="daily-journal" value="daily-journal">
+    <label>Personal Access Token</label>
+    <input type="password" id="setup-token" placeholder="ghp_••••••••••••••••••••">
+    <button class="btn-primary" onclick="saveSetup()">Connect Journal</button>
+    <p class="setup-note">Your token is stored only in this browser session<br>and never sent anywhere except GitHub's API.</p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <header>
+    <div class="header-title"><span>Daily</span> Journal</div>
+    <div class="header-actions">
+      <button class="btn-new" onclick="showNewEntry()">+ New Entry</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="sidebar-header">Entries</div>
+      <div id="entries-list"></div>
+    </aside>
+
+    <main>
+      <div id="empty-state">
+        <div class="big-letter">J</div>
+        <p>Your journal awaits.</p>
+        <button class="btn-new" onclick="showNewEntry()">Write your first entry</button>
+      </div>
+
+      <div id="new-entry-form">
+        <div class="form-title">New Entry</div>
+        <div class="form-date" id="form-date"></div>
+
+        <div class="type-selector">
+          <button class="type-btn selected" id="btn-open" onclick="setType('open')">Open</button>
+          <button class="type-btn" id="btn-soap" onclick="setType('soap')">SOAP</button>
+        </div>
+
+        <div id="open-fields">
+          <span class="section-label">Your Thoughts</span>
+          <textarea id="open-content" placeholder="Write freely..." rows="10"></textarea>
+        </div>
+
+        <div id="soap-fields" style="display:none">
+          <div class="soap-ref">
+            <span class="section-label">Scripture Reference</span>
+            <p class="section-desc">e.g. John 3:16 or Psalm 23:1-3</p>
+            <input type="text" id="soap-reference" placeholder="Book Chapter:Verse">
+          </div>
+          <span class="section-label">Observation</span>
+          <textarea id="soap-observation" placeholder="What stands out to you from this passage?" rows="5"></textarea>
+          <span class="section-label">Application</span>
+          <textarea id="soap-application" placeholder="How does this apply to your life today?" rows="5"></textarea>
+          <span class="section-label">Prayer</span>
+          <textarea id="soap-prayer" placeholder="Write your prayer..." rows="5"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-save" id="save-btn" onclick="saveEntry()">Save to Journal</button>
+          <button class="btn-cancel" onclick="cancelEntry()">Cancel</button>
+        </div>
+      </div>
+
+      <div id="entry-view"></div>
+    </main>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  let GITHUB_TOKEN = '';
+  let GITHUB_USER = 'GrifterGaming';
+  let GITHUB_REPO = 'daily-journal';
+  let journalData = [];
+
+  function saveSetup() {
+    const token = document.getElementById('setup-token').value.trim();
+    const user = document.getElementById('setup-username').value.trim();
+    const repo = document.getElementById('setup-repo').value.trim();
+    if (!token || !user || !repo) { alert('Please fill in all fields.'); return; }
+    GITHUB_TOKEN = token;
+    GITHUB_USER = user;
+    GITHUB_REPO = repo;
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    loadJournal();
+  }
+
+  async function ghFetch(path, options = {}) {
+    const url = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/${path}`;
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        'Authorization': `Bearer ${GITHUB_TOKEN}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      }
+    });
+    return res;
+  }
+
+  async function getFileSHA() {
+    try {
+      const res = await ghFetch('contents/journal.json');
+      if (res.ok) {
+        const data = await res.json();
+        return { sha: data.sha, content: JSON.parse(atob(data.content.replace(/\n/g, ''))) };
+      }
+    } catch(e) {}
+    return { sha: null, content: [] };
+  }
+
+  async function pushToGitHub(entries) {
+    const { sha } = await getFileSHA();
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(entries, null, 2))));
+    const body = {
+      message: `Journal entry — ${new Date().toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})}`,
+      content,
+      ...(sha ? { sha } : {})
+    };
+    const res = await ghFetch('contents/journal.json', { method: 'PUT', body: JSON.stringify(body) });
+    return res.ok;
+  }
+
+  async function loadJournal() {
+    showToast('Loading journal...', 'loading');
+    const { content } = await getFileSHA();
+    journalData = content || [];
+    renderSidebar();
+    if (journalData.length === 0) {
+      document.getElementById('empty-state').style.display = 'flex';
+    } else {
+      viewEntry(journalData[journalData.length - 1]);
+    }
+    hideToast();
+  }
+
+  async function fetchScripture(reference) {
+    try {
+      const encoded = encodeURIComponent(reference);
+      const res = await fetch(`https://bible-api.com/${encoded}?translation=kjv`);
+      if (res.ok) {
+        const data = await res.json();
+        return { text: data.text.trim(), reference: data.reference };
+      }
+    } catch(e) {}
+    return null;
+  }
+
+  async function inferMoodEnergy(text) {
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 200,
+          messages: [{
+            role: 'user',
+            content: `Read this journal entry and respond ONLY with a JSON object with two keys: "mood" (a single evocative word or short phrase describing the emotional tone, e.g. Grateful, Peaceful, Joyful, Reflective, Hopeful) and "energy" (a single word or short phrase describing the energy level, e.g. Calm & Grounded, Energized, Relaxed & Present, Contemplative). No preamble, no markdown, just the JSON.\n\nEntry: ${text}`
+          }]
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const raw = data.content[0].text.replace(/```json|```/g,'').trim();
+        return JSON.parse(raw);
+      }
+    } catch(e) {}
+    return { mood: 'Reflective', energy: 'Calm' };
+  }
+
+  let currentType = 'open';
+
+  function setType(type) {
+    currentType = type;
+    document.getElementById('open-fields').style.display = type === 'open' ? 'block' : 'none';
+    document.getElementById('soap-fields').style.display = type === 'soap' ? 'block' : 'none';
+    document.getElementById('btn-open').classList.toggle('selected', type === 'open');
+    document.getElementById('btn-soap').classList.toggle('selected', type === 'soap');
+  }
+
+  function showNewEntry() {
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('entry-view').style.display = 'none';
+    document.getElementById('new-entry-form').style.display = 'block';
+    document.getElementById('form-date').textContent = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    setType('open');
+    document.querySelectorAll('textarea, input[type=text]').forEach(el => el.value = '');
+  }
+
+  function cancelEntry() {
+    document.getElementById('new-entry-form').style.display = 'none';
+    if (journalData.length > 0) viewEntry(journalData[journalData.length - 1]);
+    else document.getElementById('empty-state').style.display = 'flex';
+  }
+
+  async function saveEntry() {
+    const btn = document.getElementById('save-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Saving...';
+
+    try {
+      const now = new Date();
+      const id = `entry_${now.toISOString().replace(/[:.]/g,'_')}`;
+      let entry = {
+        id,
+        date: now.toISOString().split('T')[0],
+        timestamp: now.toISOString(),
+        type: currentType,
+        images: []
+      };
+
+      let fullText = '';
+
+      if (currentType === 'open') {
+        const content = document.getElementById('open-content').value.trim();
+        if (!content) { showToast('Please write something first.', 'error'); btn.disabled = false; btn.textContent = 'Save to Journal'; return; }
+        entry.content = content;
+        fullText = content;
+      } else {
+        const ref = document.getElementById('soap-reference').value.trim();
+        const obs = document.getElementById('soap-observation').value.trim();
+        const app = document.getElementById('soap-application').value.trim();
+        const prayer = document.getElementById('soap-prayer').value.trim();
+        if (!ref) { showToast('Please enter a Scripture reference.', 'error'); btn.disabled = false; btn.textContent = 'Save to Journal'; return; }
+
+        showToast('Looking up Scripture...', 'loading');
+        const scripture = await fetchScripture(ref);
+        entry.soap = {
+          scripture_reference: scripture ? scripture.reference : ref,
+          scripture_text: scripture ? scripture.text : '',
+          observation: obs,
+          application: app,
+          prayer
+        };
+        fullText = `${obs} ${app} ${prayer}`;
+      }
+
+      showToast('Analyzing mood & energy...', 'loading');
+      const { mood, energy } = await inferMoodEnergy(fullText);
+      entry.mood = { label: mood };
+      entry.energy = { label: energy };
+
+      journalData.push(entry);
+
+      showToast('Saving to GitHub...', 'loading');
+      const ok = await pushToGitHub(journalData);
+
+      if (ok) {
+        renderSidebar();
+        viewEntry(entry);
+        document.getElementById('new-entry-form').style.display = 'none';
+        showToast('Entry saved to GitHub ✓', 'success');
+      } else {
+        journalData.pop();
+        showToast('GitHub save failed. Check your token.', 'error');
+      }
+    } catch(e) {
+      showToast('Something went wrong. Try again.', 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Save to Journal';
+  }
+
+  function renderSidebar() {
+    const list = document.getElementById('entries-list');
+    if (journalData.length === 0) {
+      list.innerHTML = '<div style="padding:1.5rem;font-style:italic;color:var(--muted);font-size:0.9rem;">No entries yet.</div>';
+      return;
+    }
+    list.innerHTML = [...journalData].reverse().map(entry => {
+      const d = new Date(entry.date + 'T12:00:00');
+      const dateStr = d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+      const preview = entry.type === 'open' ? entry.content : (entry.soap?.observation || entry.soap?.scripture_reference || 'SOAP Entry');
+      return `
+        <div class="entry-item" onclick='viewEntry(${JSON.stringify(entry)})' id="item-${entry.id}">
+          <div class="entry-item-date">${dateStr}</div>
+          <div class="entry-item-title">${preview.slice(0,50)}${preview.length>50?'…':''}</div>
+          <div class="entry-item-meta">
+            <span class="tag tag-${entry.type}">${entry.type.toUpperCase()}</span>
+            <span class="tag tag-mood">${entry.mood?.label || ''}</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function viewEntry(entry) {
+    document.getElementById('new-entry-form').style.display = 'none';
+    document.getElementById('empty-state').style.display = 'none';
+    const view = document.getElementById('entry-view');
+    view.style.display = 'block';
+
+    const d = new Date(entry.date + 'T12:00:00');
+    const dateStr = d.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+    let content = '';
+    if (entry.type === 'open') {
+      content = `
+        <div class="section-block">
+          <div class="section-block-label">Entry</div>
+          <p>${entry.content.replace(/\n/g,'<br>')}</p>
+        </div>`;
+    } else {
+      const s = entry.soap || {};
+      content = `
+        <div class="section-block">
+          <div class="section-block-label">Scripture</div>
+          <div class="scripture-text">${s.scripture_text || '(Scripture text unavailable)'}</div>
+          <span class="scripture-ref">— ${s.scripture_reference}</span>
+        </div>
+        ${s.observation ? `<div class="section-block"><div class="section-block-label">Observation</div><p>${s.observation.replace(/\n/g,'<br>')}</p></div>` : ''}
+        ${s.application ? `<div class="section-block"><div class="section-block-label">Application</div><p>${s.application.replace(/\n/g,'<br>')}</p></div>` : ''}
+        ${s.prayer ? `<div class="section-block"><div class="section-block-label">Prayer</div><p>${s.prayer.replace(/\n/g,'<br>')}</p></div>` : ''}`;
+    }
+
+    view.innerHTML = `
+      <div class="entry-header">
+        <div class="entry-date">${dateStr}</div>
+        <div class="entry-title">${entry.type === 'soap' ? 'SOAP Study' : 'Open Journal'}</div>
+        <div class="entry-badges">
+          <span class="tag tag-${entry.type}">${entry.type.toUpperCase()}</span>
+          ${entry.mood ? `<span class="badge badge-mood">Mood — ${entry.mood.label}</span>` : ''}
+          ${entry.energy ? `<span class="badge badge-energy">Energy — ${entry.energy.label}</span>` : ''}
+        </div>
+      </div>
+      <hr class="divider">
+      ${content}`;
+  }
+
+  function showToast(msg, type = 'loading') {
+    const t = document.getElementById('toast');
+    t.className = `${type} show`;
+    t.innerHTML = type === 'loading' ? `<span class="spinner"></span>${msg}` : msg;
+  }
+
+  function hideToast() {
+    setTimeout(() => { document.getElementById('toast').classList.remove('show'); }, 2000);
+  }
+</script>
+</body>
+</html>

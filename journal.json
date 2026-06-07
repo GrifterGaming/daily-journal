@@ -1,0 +1,21 @@
+[
+  {
+    "id": "entry_20260606_001",
+    "date": "2026-06-06",
+    "timestamp": "2026-06-06T00:00:00",
+    "type": "open",
+    "content": "This is a test journal entry. Spent the day with my wife and went shopping. Had a great time just hanging together. Got to talk ministry and other things.",
+    "mood": {
+      "label": "Joyful"
+    },
+    "energy": {
+      "label": "Relaxed & Present"
+    },
+    "themes": [
+      "marriage",
+      "quality time",
+      "ministry"
+    ],
+    "images": []
+  }
+]
